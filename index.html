@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notas">
+<meta name="theme-color" content="#f2f2f7">
+<script src="tema.js"></script>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Notas</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><button id="abrir" aria-label="Abrir menú"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><h1 id="titulo">Notas</h1></header>
+<div id="velo"></div>
+<nav id="menu" aria-label="Menú">
+ <button data-vista="todas">Todas las asignaturas</button>
+ <button data-vista="calc" aria-current="page">Calculadora</button>
+ <button data-vista="examenes">Exámenes</button>
+ <button data-vista="estudio">Estudio</button>
+ <button data-vista="config">Ajustes</button>
+</nav>
+<small id="leyenda" hidden><span class="verde"><span class="punto"></span>Bien</span><span class="naranja"><span class="punto"></span>Ajustado</span><span class="rojo"><span class="punto"></span>En riesgo</span></small>
+<main id="todas" class="vista" hidden></main>
+<section id="sim" class="vista" hidden>
+ <div class="card"><strong id="simNombre"></strong><small>Prueba notas: nada de esto se guarda.</small><div id="simItems"></div></div>
+ <div class="card" id="simRes" aria-live="polite"></div>
+ <div class="acciones"><button class="sec" id="simReset">Restablecer</button><button class="sec" id="simVolver">Volver</button></div>
+</section>
+<section id="examenes" class="vista" hidden>
+ <div class="card" id="calendario"></div>
+ <button class="sec" id="verTodos" hidden>Ver todos los exámenes</button>
+ <div id="listaExamenes"></div>
+ <button id="nuevoExamen">+ Añadir examen o entrega</button>
+ <button class="sec" id="todosCal" hidden>Añadir próximos a Apple Calendar</button>
+ <div id="fondoForm" hidden>
+ <form class="card" id="formExamen">
+  <select id="exTipo" aria-label="Tipo"><option value="examen">Examen</option><option value="entrega">Entrega o práctica</option></select>
+  <select id="exAsig" aria-label="Asignatura del examen"></select>
+  <select id="exEval" aria-label="Evaluación vinculada"></select>
+  <input id="exTitulo" placeholder="Nombre (ej. Parcial 2)" aria-label="Nombre del examen">
+  <input id="exFecha" type="date" aria-label="Fecha del examen" required>
+  <button>Guardar</button>
+  <button type="button" class="sec" id="cancelarExamen">Cancelar</button>
+ </form>
+ </div>
+</section>
+<section id="estudio" class="vista" hidden>
+ <div class="card"><div class="seg" id="segModo" role="radiogroup" aria-label="Modo de estudio"><button data-v="libre" role="radio">Libre</button><button data-v="pomo" role="radio">Pomodoro</button></div>
+  <select id="estAsig" aria-label="Asignatura a estudiar"></select><small id="fase" hidden></small><strong id="reloj">00:00</strong><div id="progreso" hidden><i></i></div>
+  <div class="row"><button id="empezar">Empezar</button><button id="terminar">Terminar</button><button class="sec" id="descartar">Descartar</button></div>
+  <button class="sec" id="saltar" hidden>Saltar a la siguiente fase</button></div>
+ <div id="sesiones"></div>
+</section>
+<section id="copia" class="vista" hidden>
+ <div class="card"><small>Guarda un archivo con tus asignaturas, notas y exámenes. En el iPhone puedes elegir "Guardar en Archivos".</small><button id="exportar">Exportar copia</button></div>
+ <div class="card"><small>Recupera una copia. Sustituye todos los datos actuales.</small><input id="archivo" type="file" aria-label="Elegir archivo de copia"></div>
+ <div class="card" id="confirmar" hidden><small id="detalle"></small><button id="sustituir">Sustituir mis datos</button><button class="sec" id="noSustituir">Cancelar</button></div>
+ <p id="aviso" aria-live="polite"></p>
+</section>
+<section id="config" class="vista" hidden>
+ <div class="card"><small>Tema</small><div class="seg" id="segTema" role="radiogroup" aria-label="Tema">
+  <button data-v="auto" role="radio">Automático</button><button data-v="claro" role="radio">Claro</button><button data-v="oscuro" role="radio">Oscuro</button></div></div>
+ <div class="card"><small>Color de la app</small><div id="acentos"></div></div>
+ <div class="card"><small>La semana empieza en</small><div class="seg" id="segSemana" role="radiogroup" aria-label="Primer día de la semana">
+  <button data-v="lun" role="radio">Lunes</button><button data-v="dom" role="radio">Domingo</button></div></div>
+ <div class="card"><small>Pomodoro</small>
+  <label class="ajuste">Foco<select id="pFoco"><option value="15">15 min</option><option value="20">20 min</option><option value="25">25 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="50">50 min</option><option value="60">60 min</option></select></label>
+  <label class="ajuste">Descanso corto<select id="pCorto"><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option></select></label>
+  <label class="ajuste">Descanso largo<select id="pLargo"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+  <small style="margin:6px 0 0">El descanso largo llega tras 4 pomodoros. Los cambios se aplican desde la siguiente fase.</small></div>
+ <div class="card"><small>Pantalla de inicio</small><select id="selInicio" aria-label="Pantalla de inicio">
+  <option value="auto">Automática</option><option value="calc">Notas</option><option value="todas">Asignaturas</option><option value="examenes">Exámenes</option><option value="estudio">Estudio</option></select></div>
+ <div class="card"><small>Datos</small><button class="sec" data-ir="copia">Copia de seguridad</button>
+  <button class="peligro" id="borrarTodo">Borrar todos los datos</button></div>
+ <div class="card" id="confirmarBorrado" hidden><small>Se borrarán asignaturas, notas, exámenes y sesiones de estudio. No se puede deshacer.</small>
+  <button class="peligro" id="siBorrar">Sí, borrar todo</button><button class="sec" id="noBorrar">Cancelar</button></div>
+</section>
+<div id="calc">
+<div class="row"><select id="asig" aria-label="Asignatura"></select><button id="mas">+</button></div>
+<div class="card eval">
+ <div class="row"><button class="muestra" id="colorAsig" aria-label="Color de la asignatura"></button><input class="n" id="nombre" aria-label="Nombre de la asignatura"><button class="quitar" id="borrar">🗑</button></div>
+ <small id="ayuda"></small>
+ <div id="items"></div>
+ <div class="acciones"><button class="sec" id="item">+ Añadir</button><button class="sec" id="editar">Editar</button><button class="sec" id="simular">Simular</button></div>
+</div>
+<div class="card ajustes">
+ <label>Nota que quiero<input id="obj" inputmode="decimal"></label>
+ <label>Créditos ECTS<input id="cred" inputmode="decimal"></label>
+ <label>Curso<select id="curso"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+ <div class="campo"><span>Cuatrimestre</span><div class="seg" id="segCuatri" role="radiogroup" aria-label="Cuatrimestre"><button data-v="1" role="radio">1.º</button><button data-v="2" role="radio">2.º</button></div></div>
+</div>
+<div class="card" id="res" aria-live="polite"></div>
+</div>
+<div id="paleta"><div class="hoja"><i class="agarre"></i><strong id="paletaTitulo"></strong><div id="paletaGrid"></div></div></div>
+<div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
+<script src="datos.js"></script>
+<script src="calculadora.js"></script>
+<script src="ajustes.js"></script>
+<script src="asignaturas.js"></script>
+<script src="examenes.js"></script>
+<script src="estudio.js"></script>
+<script src="copia.js"></script>
+<script src="inicio.js"></script>
+</body>
+</html>
